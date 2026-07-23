@@ -1,0 +1,6 @@
+{
+  "name": "IdentityVault",
+  "description": "Encrypted offline-first credential registry built with IndexedDB, dynamic caching, and sophisticated dark UI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
