@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Base Body Styles */
+body {
+  font-family: var(--font-sans);
+  background-color: #050505;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* ==================== VIOLET ECLIPSE THEME ==================== */
+.theme-violet-eclipse .text-emerald-400 { color: #a78bfa !important; }
+.theme-violet-eclipse .text-emerald-500 { color: #8b5cf6 !important; }
+.theme-violet-eclipse .bg-emerald-600 { background-color: #7c3aed !important; }
+.theme-violet-eclipse .bg-emerald-600:hover { background-color: #6d28d9 !important; }
+.theme-violet-eclipse .hover\:bg-emerald-500:hover { background-color: #8b5cf6 !important; }
+.theme-violet-eclipse .bg-emerald-500\/15 { background-color: rgba(139, 92, 246, 0.15) !important; }
+.theme-violet-eclipse .bg-emerald-500\/10 { background-color: rgba(139, 92, 246, 0.1) !important; }
+.theme-violet-eclipse .border-emerald-500\/20 { border-color: rgba(139, 92, 246, 0.2) !important; }
+.theme-violet-eclipse .border-emerald-500\/10 { border-color: rgba(139, 92, 246, 0.1) !important; }
+.theme-violet-eclipse .hover\:border-emerald-500\/20:hover { border-color: rgba(139, 92, 246, 0.2) !important; }
+.theme-violet-eclipse .hover\:border-emerald-500\/30:hover { border-color: rgba(139, 92, 246, 0.3) !important; }
+.theme-violet-eclipse .from-emerald-600 { --tw-gradient-from: #6d28d9 !important; --tw-gradient-to: rgba(109, 40, 217, 0) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.theme-violet-eclipse .to-emerald-400 { --tw-gradient-to: #a78bfa !important; }
+.theme-violet-eclipse .shadow-emerald-950\/40 { --tw-shadow-color: rgba(109, 40, 217, 0.4) !important; }
+.theme-violet-eclipse .shadow-emerald-950\/20 { --tw-shadow-color: rgba(109, 40, 217, 0.2) !important; }
+
+/* ==================== CYBERPUNK AMBER THEME ==================== */
+.theme-cyberpunk-amber .text-emerald-400 { color: #fbbf24 !important; }
+.theme-cyberpunk-amber .text-emerald-500 { color: #f59e0b !important; }
+.theme-cyberpunk-amber .bg-emerald-600 { background-color: #d97706 !important; }
+.theme-cyberpunk-amber .bg-emerald-600:hover { background-color: #b45309 !important; }
+.theme-cyberpunk-amber .hover\:bg-emerald-500:hover { background-color: #f59e0b !important; }
+.theme-cyberpunk-amber .bg-emerald-500\/15 { background-color: rgba(245, 158, 11, 0.15) !important; }
+.theme-cyberpunk-amber .bg-emerald-500\/10 { background-color: rgba(245, 158, 11, 0.1) !important; }
+.theme-cyberpunk-amber .border-emerald-500\/20 { border-color: rgba(245, 158, 11, 0.2) !important; }
+.theme-cyberpunk-amber .border-emerald-500\/10 { border-color: rgba(245, 158, 11, 0.1) !important; }
+.theme-cyberpunk-amber .hover\:border-emerald-500\/20:hover { border-color: rgba(245, 158, 11, 0.2) !important; }
+.theme-cyberpunk-amber .hover\:border-emerald-500\/30:hover { border-color: rgba(245, 158, 11, 0.3) !important; }
+.theme-cyberpunk-amber .from-emerald-600 { --tw-gradient-from: #b45309 !important; --tw-gradient-to: rgba(180, 83, 9, 0) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.theme-cyberpunk-amber .to-emerald-400 { --tw-gradient-to: #fbbf24 !important; }
+.theme-cyberpunk-amber .shadow-emerald-950\/40 { --tw-shadow-color: rgba(180, 83, 9, 0.4) !important; }
+.theme-cyberpunk-amber .shadow-emerald-950\/20 { --tw-shadow-color: rgba(180, 83, 9, 0.2) !important; }
+
+/* ==================== NEON CYBER THEME ==================== */
+.theme-neon-cyber .text-emerald-400 { color: #22d3ee !important; }
+.theme-neon-cyber .text-emerald-500 { color: #06b6d4 !important; }
+.theme-neon-cyber .bg-emerald-600 { background-color: #0891b2 !important; }
+.theme-neon-cyber .bg-emerald-600:hover { background-color: #0369a1 !important; }
+.theme-neon-cyber .hover\:bg-emerald-500:hover { background-color: #06b6d4 !important; }
+.theme-neon-cyber .bg-emerald-500\/15 { background-color: rgba(6, 182, 212, 0.15) !important; }
+.theme-neon-cyber .bg-emerald-500\/10 { background-color: rgba(6, 182, 212, 0.1) !important; }
+.theme-neon-cyber .border-emerald-500\/20 { border-color: rgba(6, 182, 212, 0.2) !important; }
+.theme-neon-cyber .border-emerald-500\/10 { border-color: rgba(6, 182, 212, 0.1) !important; }
+.theme-neon-cyber .hover\:border-emerald-500\/20:hover { border-color: rgba(6, 182, 212, 0.2) !important; }
+.theme-neon-cyber .hover\:border-emerald-500\/30:hover { border-color: rgba(6, 182, 212, 0.3) !important; }
+.theme-neon-cyber .from-emerald-600 { --tw-gradient-from: #0369a1 !important; --tw-gradient-to: rgba(3, 105, 161, 0) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.theme-neon-cyber .to-emerald-400 { --tw-gradient-to: #22d3ee !important; }
+.theme-neon-cyber .shadow-emerald-950\/40 { --tw-shadow-color: rgba(3, 105, 161, 0.4) !important; }
+.theme-neon-cyber .shadow-emerald-950\/20 { --tw-shadow-color: rgba(3, 105, 161, 0.2) !important; }
+
+/* ==================== ROSE NEBULA THEME ==================== */
+.theme-rose-nebula .text-emerald-400 { color: #fb7185 !important; }
+.theme-rose-nebula .text-emerald-500 { color: #f43f5e !important; }
+.theme-rose-nebula .bg-emerald-600 { background-color: #e11d48 !important; }
+.theme-rose-nebula .bg-emerald-600:hover { background-color: #be123c !important; }
+.theme-rose-nebula .hover\:bg-emerald-500:hover { background-color: #f43f5e !important; }
+.theme-rose-nebula .bg-emerald-500\/15 { background-color: rgba(244, 63, 94, 0.15) !important; }
+.theme-rose-nebula .bg-emerald-500\/10 { background-color: rgba(244, 63, 94, 0.1) !important; }
+.theme-rose-nebula .border-emerald-500\/20 { border-color: rgba(244, 63, 94, 0.2) !important; }
+.theme-rose-nebula .border-emerald-500\/10 { border-color: rgba(244, 63, 94, 0.1) !important; }
+.theme-rose-nebula .hover\:border-emerald-500\/20:hover { border-color: rgba(244, 63, 94, 0.2) !important; }
+.theme-rose-nebula .hover\:border-emerald-500\/30:hover { border-color: rgba(244, 63, 94, 0.3) !important; }
+.theme-rose-nebula .from-emerald-600 { --tw-gradient-from: #be123c !important; --tw-gradient-to: rgba(190, 18, 60, 0) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+.theme-rose-nebula .to-emerald-400 { --tw-gradient-to: #fb7185 !important; }
+.theme-rose-nebula .shadow-emerald-950\/40 { --tw-shadow-color: rgba(190, 18, 60, 0.4) !important; }
+.theme-rose-nebula .shadow-emerald-950\/20 { --tw-shadow-color: rgba(190, 18, 60, 0.2) !important; }

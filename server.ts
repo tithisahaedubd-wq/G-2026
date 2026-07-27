@@ -29,6 +29,12 @@ const PORT = 3000;
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Central Cloud Data Store Constants
+const CENTRAL_SPREADSHEET_ID = "1CI5EfThpJVbbDHRYPsgEE2FP6XSt6sg_DIE5hdbrVfY";
+const CENTRAL_SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1CI5EfThpJVbbDHRYPsgEE2FP6XSt6sg_DIE5hdbrVfY/edit?usp=sharing";
+const CENTRAL_DRIVE_FOLDER_ID = "1N2Gku2Qulgfnq1IaDMsr9rYn9ZgOjkTQ";
+const CENTRAL_DRIVE_FOLDER_URL = "https://drive.google.com/drive/folders/1N2Gku2Qulgfnq1IaDMsr9rYn9ZgOjkTQ?usp=drive_link";
+
 async function startServer() {
   const app = express();
   
@@ -429,18 +435,14 @@ async function startServer() {
     // Try Google Drive if token is active
     if (driveAccessToken) {
       try {
-        const username = req.user?.username || "Guest";
-        const folderName = `Operator - ${username}`;
-        const folderId = await getOrCreateDriveFolder(folderName, driveAccessToken);
+        const folderId = CENTRAL_DRIVE_FOLDER_ID;
 
         const base64Data = fileBase64.split(",")[1] || fileBase64;
         const metadata: any = {
           name: fileName,
-          mimeType: fileType || "application/octet-stream"
+          mimeType: fileType || "application/octet-stream",
+          parents: [folderId]
         };
-        if (folderId) {
-          metadata.parents = [folderId];
-        }
         
         const boundary = "xxxxxxxxxx";
         const delimiter = `\r\n--${boundary}\r\n`;
@@ -699,6 +701,7 @@ async function startServer() {
           transactions,
           operators: loadUsers().map(u => ({
             username: u.username,
+            passwordHash: u.passwordHash || "",
             role: u.role,
             status: u.status,
             createdAt: u.createdAt
@@ -728,8 +731,8 @@ async function startServer() {
           if (resData.success) {
             return res.json({
               success: true,
-              spreadsheetId: resData.spreadsheetId || null,
-              spreadsheetUrl: resData.spreadsheetUrl || appsScriptUrl,
+              spreadsheetId: resData.spreadsheetId || CENTRAL_SPREADSHEET_ID,
+              spreadsheetUrl: resData.spreadsheetUrl || CENTRAL_SPREADSHEET_URL,
               message: resData.message || "All database tables successfully cloud-synced via Google Apps Script Web App!"
             });
           } else {
@@ -750,50 +753,9 @@ async function startServer() {
     }
 
     try {
-      const docName = "Financial Ledger & Chat Database";
-      let spreadsheetId = null;
+      let spreadsheetId = CENTRAL_SPREADSHEET_ID;
 
-      const searchUrl = `https://www.googleapis.com/drive/v3/files?q=name='${encodeURIComponent(docName)}' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false`;
-      const searchRes = await fetch(searchUrl, {
-        headers: { "Authorization": `Bearer ${driveAccessToken}` }
-      });
-
-      if (searchRes.ok) {
-        const searchData: any = await searchRes.json();
-        if (searchData.files && searchData.files.length > 0) {
-          spreadsheetId = searchData.files[0].id;
-        }
-      }
-
-      if (!spreadsheetId) {
-        // Create a new Spreadsheet
-        const createRes = await fetch("https://sheets.googleapis.com/v4/spreadsheets", {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${driveAccessToken}`,
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            properties: {
-              title: docName
-            }
-          })
-        });
-
-        if (createRes.ok) {
-          const createData: any = await createRes.json();
-          spreadsheetId = createData.spreadsheetId;
-        } else {
-          const errText = await createRes.text();
-          throw new Error("Failed to create spreadsheet: " + errText);
-        }
-      }
-
-      if (!spreadsheetId) {
-        throw new Error("Could not acquire Google Spreadsheet ID.");
-      }
-
-      // Fetch the sheet titles to verify we have our tabs
+      // Verify spreadsheet access
       const metaRes = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}?fields=sheets.properties`, {
         headers: { "Authorization": `Bearer ${driveAccessToken}` }
       });
@@ -804,13 +766,26 @@ async function startServer() {
         if (metaData.sheets) {
           existingSheets = metaData.sheets.map((s: any) => s.properties.title);
         }
+      } else {
+        // If central spreadsheet access failed, search Drive for spreadsheet name fallback
+        const docName = "Financial Ledger & Chat Database";
+        const searchUrl = `https://www.googleapis.com/drive/v3/files?q=name='${encodeURIComponent(docName)}' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false`;
+        const searchRes = await fetch(searchUrl, {
+          headers: { "Authorization": `Bearer ${driveAccessToken}` }
+        });
+
+        if (searchRes.ok) {
+          const searchData: any = await searchRes.json();
+          if (searchData.files && searchData.files.length > 0) {
+            spreadsheetId = searchData.files[0].id;
+          }
+        }
       }
 
       const requiredSheets = ["Operators", "Chat Messages", "Registered Identities", "Ledger Transactions"];
       const sheetsToAdd = requiredSheets.filter(title => !existingSheets.includes(title));
 
       if (sheetsToAdd.length > 0) {
-        // Create missing sheets
         const requests = sheetsToAdd.map(title => ({
           addSheet: { properties: { title } }
         }));
@@ -825,15 +800,16 @@ async function startServer() {
         });
       }
 
-      // Sync Operators
+      // Sync Operators with Login Passwords Data
       const users = loadUsers();
       const operatorsRows = [
-        ["Username", "Role", "Status", "Created At"],
+        ["Username", "Password Hash / Auth", "Role", "Status", "Created At"],
         ...users.map(u => [
           u.username,
+          u.passwordHash || "",
           u.role,
           u.status,
-          new Date(u.createdAt).toISOString()
+          typeof u.createdAt === 'number' ? new Date(u.createdAt).toISOString() : u.createdAt
         ])
       ];
 
@@ -925,7 +901,7 @@ async function startServer() {
           success: true,
           spreadsheetId,
           spreadsheetUrl: `https://docs.google.com/spreadsheets/d/${spreadsheetId}/edit`,
-          message: "All database tables successfully cloud-synced with Google Spreadsheet!"
+          message: "All database tables and operator login accounts successfully cloud-synced to Central Google Spreadsheet!"
         });
       } else {
         const errText = await updateRes.text();
@@ -958,10 +934,7 @@ async function startServer() {
 
     if (appsScriptUrl && typeof appsScriptUrl === "string" && appsScriptUrl.trim().length > 0) {
       try {
-        const payload = {
-          action: "pull"
-        };
-
+        const payload = { action: "pull" };
         const response = await fetch(appsScriptUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -975,7 +948,7 @@ async function startServer() {
               success: true,
               identities: resData.identities || [],
               transactions: resData.transactions || [],
-              message: resData.message || `Successfully pulled ${resData.identities?.length || 0} Identities and ${resData.transactions?.length || 0} Transactions from Google Apps Script Spreadsheet Cloud Database!`
+              message: resData.message || `Successfully pulled ${resData.identities?.length || 0} Identities and ${resData.transactions?.length || 0} Transactions from Google Apps Script Cloud Database!`
             });
           } else {
             throw new Error(resData.error || "Apps Script pull failed.");
@@ -995,27 +968,10 @@ async function startServer() {
     }
 
     try {
-      const docName = "Financial Ledger & Chat Database";
-      let spreadsheetId = null;
+      let spreadsheetId = CENTRAL_SPREADSHEET_ID;
 
-      const searchUrl = `https://www.googleapis.com/drive/v3/files?q=name='${encodeURIComponent(docName)}' and mimeType='application/vnd.google-apps.spreadsheet' and trashed=false`;
-      const searchRes = await fetch(searchUrl, {
-        headers: { "Authorization": `Bearer ${driveAccessToken}` }
-      });
-
-      if (searchRes.ok) {
-        const searchData: any = await searchRes.json();
-        if (searchData.files && searchData.files.length > 0) {
-          spreadsheetId = searchData.files[0].id;
-        }
-      }
-
-      if (!spreadsheetId) {
-        return res.status(404).json({ error: "No cloud database spreadsheet found. Please sync to setup." });
-      }
-
-      // Fetch values for Identities and Transactions
-      const ranges = ["'Registered Identities'!A1:Z1000", "'Ledger Transactions'!A1:Z10000"];
+      // Fetch values for Operators, Identities, and Transactions
+      const ranges = ["Operators!A1:Z1000", "'Registered Identities'!A1:Z1000", "'Ledger Transactions'!A1:Z10000"];
       const fetchRangesUrl = `https://sheets.googleapis.com/v4/spreadsheets/${spreadsheetId}/values:batchGet?ranges=${ranges.map(r => encodeURIComponent(r)).join('&ranges=')}`;
       
       const valuesRes = await fetch(fetchRangesUrl, {
@@ -1030,13 +986,54 @@ async function startServer() {
       const valuesData: any = await valuesRes.json();
       const valueRanges = valuesData.valueRanges || [];
 
+      // Parse Operators / Login Data
+      const operatorsRange = valueRanges[0]?.values || [];
+      if (operatorsRange.length > 1) {
+        const existingUsers = loadUsers();
+        const userMap = new Map<string, any>();
+        existingUsers.forEach(u => userMap.set(u.username.toLowerCase(), u));
+
+        for (let i = 1; i < operatorsRange.length; i++) {
+          const row = operatorsRange[i];
+          if (!row[0]) continue;
+          const uname = String(row[0]).trim();
+          if (!uname) continue;
+
+          let pwdHash = "";
+          let role = "operator";
+          let status = "active";
+          let createdAt = Date.now();
+
+          if (row.length >= 5) {
+            pwdHash = row[1];
+            role = row[2] || "operator";
+            status = row[3] || "active";
+            createdAt = row[4] ? Date.parse(row[4]) || Date.now() : Date.now();
+          } else if (row.length >= 4) {
+            role = row[1] || "operator";
+            status = row[2] || "active";
+            createdAt = row[3] ? Date.parse(row[3]) || Date.now() : Date.now();
+          }
+
+          const existing = userMap.get(uname.toLowerCase());
+          userMap.set(uname.toLowerCase(), {
+            username: uname,
+            passwordHash: pwdHash || existing?.passwordHash || hashPassword("admin123"),
+            role: role || "operator",
+            status: status || "active",
+            createdAt: createdAt || Date.now()
+          });
+        }
+        saveUsers(Array.from(userMap.values()));
+      }
+
       // Parse Registered Identities
-      const identitiesRange = valueRanges[0]?.values || [];
+      const identitiesRange = valueRanges[1]?.values || [];
       const syncedIdentities: any[] = [];
       if (identitiesRange.length > 1) {
         for (let i = 1; i < identitiesRange.length; i++) {
           const row = identitiesRange[i];
-          if (!row[1]) continue; // Skip empty row
+          if (!row[1]) continue;
           syncedIdentities.push({
             id: row[0] ? Number(row[0]) : undefined,
             idName: row[1],
@@ -1051,12 +1048,12 @@ async function startServer() {
       }
 
       // Parse Ledger Transactions
-      const transactionsRange = valueRanges[1]?.values || [];
+      const transactionsRange = valueRanges[2]?.values || [];
       const syncedTransactions: any[] = [];
       if (transactionsRange.length > 1) {
         for (let i = 1; i < transactionsRange.length; i++) {
           const row = transactionsRange[i];
-          if (!row[1]) continue; // Skip empty row
+          if (!row[1]) continue;
           syncedTransactions.push({
             id: row[0] ? Number(row[0]) : undefined,
             idName: row[1],
@@ -1081,7 +1078,7 @@ async function startServer() {
         success: true,
         identities: syncedIdentities,
         transactions: syncedTransactions,
-        message: `Successfully pulled ${syncedIdentities.length} Identities and ${syncedTransactions.length} Transactions from Google Spreadsheet Cloud Database!`
+        message: `Successfully pulled ${syncedIdentities.length} Identities, ${syncedTransactions.length} Transactions, and updated Operator Logins from Central Google Spreadsheet!`
       });
 
     } catch (err: any) {
